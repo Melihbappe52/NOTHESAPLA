@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Not Hesaplama 52 | e-Okul Tarzı Takdir Teşekkür ve Ortalama Hesaplama</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        eokul: {
+                            950: '#081833',
+                            900: '#0c244a',
+                            800: '#13356b',
+                            700: '#1a478c',
+                            600: '#215ab0',
+                            500: '#2b70d6',
+                            100: '#e6effc',
+                            50: '#f3f7fe'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-eokul-600 selection:text-white">
+
+    <!-- Bildirim (Toast) Alanı -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Onay Modalı (alert/confirm yerine) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200 transform transition-all">
+            <div class="flex items-center gap-3 text-amber-600 mb-3">
+                <div class="p-2.5 bg-amber-100 rounded-xl">
+                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                </div>
+                <h3 id="modal-title" class="text-lg font-bold text-slate-900">Emin misiniz?</h3>
+            </div>
+            <p id="modal-message" class="text-slate-600 text-sm leading-relaxed mb-6">Bu işlemi onaylıyor musunuz?</p>
+            <div class="flex justify-end gap-3">
+                <button id="modal-cancel" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+                    Vazgeç
+                </button>
+                <button id="modal-confirm" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-eokul-700 hover:bg-eokul-800 transition shadow-sm cursor-pointer">
+                    Onayla
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Üst Bar (e-Okul Temalı Header) -->
+    <header class="bg-gradient-to-r from-eokul-950 via-eokul-900 to-eokul-800 text-white shadow-lg border-b border-eokul-700/50 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3.5 gap-3">
+                <!-- Marka & Logo -->
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-400 to-eokul-600 flex items-center justify-center shadow-inner border border-white/20 shrink-0">
+                        <i data-lucide="graduation-cap" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Not Hesaplama 52</h1>
+                            <span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider bg-sky-500/20 text-sky-200 border border-sky-400/30 rounded-md">VBS Modülü</span>
+                        </div>
+                        <p class="text-xs text-slate-300 font-medium">MEB Uyumlu Ortaokul & Lise Ağırlıklı Ortalama ve Belge Sistemi</p>
+                    </div>
+                </div>
+
+                <!-- Sağ Üst Hızlı Bilgi -->
+                <div class="flex items-center gap-2 self-start sm:self-center">
+                    <div class="flex items-center gap-1.5 bg-white/10 backdrop-blur-xs px-3 py-1.5 rounded-xl border border-white/10 text-xs text-slate-200">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>Otomatik Kayıt Aktif</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Ana İçerik -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Üst Kontrol ve Özet Kartları Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Sol Panel: Kademe ve Sınıf Seçimi (7 Kolon) -->
+            <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-sm font-bold uppercase tracking-wider text-eokul-800 flex items-center gap-2">
+                            <i data-lucide="school" class="w-4 h-4 text-eokul-600"></i>
+                            Öğretim Kademesi ve Sınıf Seçimi
+                        </h2>
+                        <span id="active-badge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-eokul-50 text-eokul-700 border border-eokul-100">
+                            Ortaokul • 5. Sınıf
+                        </span>
+                    </div>
+
+                    <!-- Okul Türü Sekmeleri -->
+                    <div class="grid grid-cols-2 gap-2 p-1.5 bg-slate-100 rounded-xl border border-slate-200/70 mb-5">
+                        <button type="button" id="btn-level-ortaokul" onclick="setLevel('ortaokul')"
+                            class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-bold transition-all cursor-pointer bg-eokul-800 text-white shadow-sm">
+                            <i data-lucide="book-open" class="w-4 h-4"></i>
+                            Ortaokul (5-8)
+                        </button>
+                        <button type="button" id="btn-level-lise" onclick="setLevel('lise')"
+                            class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-bold transition-all cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-white/60">
+                            <i data-lucide="library" class="w-4 h-4"></i>
+                            Lise (9-12)
+                        </button>
+                    </div>
+
+                    <!-- Dinamik Sınıf Seçim Butonları -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2.5">Sınıf Seçiniz</label>
+                        <div id="grade-buttons" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            <!-- JS ile doldurulacak -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alt Aksiyon Butonları -->
+                <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
+                    <button type="button" onclick="confirmClearGrades()"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200/80 transition cursor-pointer">
+                        <i data-lucide="eraser" class="w-3.5 h-3.5"></i>
+                        Notları Temizle
+                    </button>
+                    <button type="button" onclick="confirmResetDefaults()"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition cursor-pointer">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        Varsayılan Derslere Sıfırla
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sağ Panel: Dönem Sonu Ağırlıklı Ortalama ve Belge Durumu (5 Kolon) -->
+            <div class="lg:col-span-5 bg-gradient-to-br from-eokul-900 via-eokul-800 to-eokul-950 text-white rounded-2xl shadow-md p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden">
+                <!-- Dekoratif Arka Plan Halkası -->
+                <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-sky-400/10 blur-2xl pointer-events-none"></div>
+                <div class="absolute -left-10 -bottom-10 w-40 h-40 rounded-full bg-indigo-400/10 blur-2xl pointer-events-none"></div>
+
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-200 flex items-center gap-1.5">
+                            <i data-lucide="calculator" class="w-4 h-4"></i>
+                            Dönem Sonu Özeti
+                        </span>
+                        <span id="total-hours-badge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/10 text-sky-100 border border-white/10">
+                            Toplam 0 Saat
+                        </span>
+                    </div>
+
+                    <!-- Büyük Ortalama Göstergesi -->
+                    <div class="my-3 flex items-baseline gap-3">
+                        <div id="weighted-average" class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
+                            0.00
+                        </div>
+                        <div class="text-xs text-sky-200/80 font-medium">
+                            / 100.00<br>Ağırlıklı Puan
+                        </div>
+                    </div>
+
+                    <!-- Belge Durum Kartı -->
+                    <div id="certificate-box" class="mt-4 p-3.5 rounded-xl bg-white/10 border border-white/15 backdrop-blur-xs transition-all">
+                        <div class="flex items-center gap-3">
+                            <div id="certificate-icon" class="text-2xl shrink-0">📋</div>
+                            <div>
+                                <div id="certificate-title" class="font-bold text-sm sm:text-base text-white">
+                                    Not Girişi Bekleniyor
+                                </div>
+                                <div id="certificate-desc" class="text-xs text-slate-200/90 mt-0.5">
+                                    Ders notlarınızı girdikçe belge durumunuz otomatik hesaplanır.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 50 Altı Ders Uyarısı (e-Okul Kuralı) -->
+                <div id="failing-warning" class="relative z-10 mt-3 hidden p-3 rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-100 text-xs flex items-start gap-2">
+                    <i data-lucide="alert-circle" class="w-4 h-4 text-rose-300 shrink-0 mt-0.5"></i>
+                    <span id="failing-warning-text">50'nin altında ortalamaya sahip dersiniz bulunduğu için e-Okul yönetmeliğine göre belge alamazsınız.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Yeni Ders Ekleme Formu -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5">
+            <form id="add-course-form" onsubmit="handleAddCourse(event)" class="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+                <div class="flex-1">
+                    <label for="new-course-name" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+                        Yeni Ders Ekle
+                    </label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        </div>
+                        <input type="text" id="new-course-name" required maxlength="45"
+                            placeholder="Örn: Seçmeli Bilişim, Almanca, Proje Tasarımı..."
+                            class="w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-eokul-600 focus:bg-white transition">
+                    </div>
+                </div>
+                <div class="w-full sm:w-36">
+                    <label for="new-course-hours" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+                        Haftalık Saat
+                    </label>
+                    <input type="number" id="new-course-hours" required min="1" max="30" value="2"
+                        class="w-full px-3 py-2.5 text-sm text-center font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-eokul-600 focus:bg-white transition">
+                </div>
+                <button type="submit"
+                    class="px-5 py-2.5 bg-eokul-700 hover:bg-eokul-800 active:scale-[0.99] text-white font-semibold text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer shrink-0">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    Dersi Ekle
+                </button>
+            </form>
+        </div>
+
+        <!-- e-Okul Tarzı Ders ve Not Giriş Tablosu -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <!-- Tablo Üst Başlığı -->
+            <div class="bg-eokul-800 text-white px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="table-properties" class="w-4 h-4 text-sky-300"></i>
+                    <h3 class="font-bold text-sm sm:text-base tracking-wide">Dönem Not Bilgileri Çizelgesi</h3>
+                </div>
+                <p class="text-xs text-sky-200">
+                    * 0-100 arası not giriniz. Boş bırakılan kutular ortalamaya katılmaz.
+                </p>
+            </div>
+
+            <!-- Masaüstü Tablo Görünümü (md ve üzeri) -->
+            <div class="hidden md:block overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                            <th class="py-3.5 px-4 w-64">Ders Adı</th>
+                            <th class="py-3.5 px-2 text-center w-24">Haftalık<br>Saat</th>
+                            <th class="py-3.5 px-2 text-center w-24">1. Yazılı</th>
+                            <th class="py-3.5 px-2 text-center w-24">2. Yazılı</th>
+                            <th class="py-3.5 px-2 text-center w-24">1. Perf./Sözlü</th>
+                            <th class="py-3.5 px-2 text-center w-24">2. Perf./Sözlü</th>
+                            <th class="py-3.5 px-2 text-center w-24">Proje<br><span class="text-[9px] font-normal text-slate-400">(İsteğe Bağlı)</span></th>
+                            <th class="py-3.5 px-3 text-center w-28 bg-eokul-50/70 text-eokul-900">Ders<br>Ortalaması</th>
+                            <th class="py-3.5 px-3 text-center w-28">Ağırlıklı<br>Puan</th>
+                            <th class="py-3.5 px-3 text-center w-16">İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody id="desktop-courses-body" class="divide-y divide-slate-100 text-sm">
+                        <!-- JS ile doldurulacak -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Mobil ve Tablet Kart Görünümü (md altı) -->
+            <div id="mobile-courses-body" class="md:hidden divide-y divide-slate-200">
+                <!-- JS ile doldurulacak -->
+            </div>
+
+            <!-- Ders Yoksa Boş Durum -->
+            <div id="empty-state" class="hidden py-12 px-4 text-center">
+                <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                    <i data-lucide="folder-open" class="w-7 h-7"></i>
+                </div>
+                <h4 class="text-base font-bold text-slate-700">Listede Henüz Ders Yok</h4>
+                <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">Yukarıdaki formdan yeni ders ekleyebilir veya "Varsayılan Derslere Sıfırla" butonunu kullanabilirsiniz.</p>
+            </div>
+        </div>
+
+        <!-- Bilgilendirme Alt Notu -->
+        <div class="bg-eokul-50/80 border border-eokul-100 rounded-2xl p-4 text-xs text-slate-600 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-2.5">
+                <i data-lucide="info" class="w-4 h-4 text-eokul-600 shrink-0 mt-0.5"></i>
+                <p class="leading-relaxed">
+                    <strong>MEB Belge Yönetmeliği Bilgisi:</strong> Dönem ağırlıklı puan ortalaması <strong>70.00 - 84.99</strong> arası olan öğrenciler <em>Teşekkür Belgesi</em>, <strong>85.00 ve üzeri</strong> olan öğrenciler <em>Takdir Belgesi</em> almaya hak kazanır. Ancak herhangi bir dersten dönem sonu puanı <strong>50.00'nin altında</strong> olan öğrenciler belge alamaz.
+                </p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <div class="font-semibold text-slate-700">Not Hesaplama 52</div>
+            <div>Tüm veriler yalnızca kendi tarayıcınızda (yerel depolama) güvenle saklanır.</div>
+        </div>
+    </footer>
+
+    <script>
+        // ==========================================
+        // 1. MEB MÜFREDATI VARSAYILAN DERS VERİLERİ
+        // ==========================================
+        const DEFAULT_CURRICULUM = {
+            ortaokul: {
+                5: [
+                    { name: "Türkçe", hours: 6 },
+                    { name: "Matematik", hours: 5 },
+                    { name: "Fen Bilimleri", hours: 4 },
+                    { name: "Sosyal Bilgiler", hours: 3 },
+                    { name: "Yabancı Dil (İngilizce)", hours: 3 },
+                    { name: "Din Kültürü ve Ahlak Bilgisi", hours: 2 },
+                    { name: "Görsel Sanatlar", hours: 1 },
+                    { name: "Müzik", hours: 1 },
+                    { name: "Beden Eğitimi ve Spor", hours: 2 },
+                    { name: "Bilişim Teknolojileri ve Yazılım", hours: 2 }
+                ],
+                6: [
+                    { name: "Türkçe", hours: 6 },
+                    { name: "Matematik", hours: 5 },
+                    { name: "Fen Bilimleri", hours: 4 },
+                    { name: "Sosyal Bilgiler", hours: 3 },
+                    { name: "Yabancı Dil (İngilizce)", hours: 3 },
+                    { name: "Din Kültürü ve Ahlak Bilgisi", hours: 2 },
+                    { name: "Görsel Sanatlar", hours: 1 },
+                    { name: "Müzik", hours: 1 },
+                    { name: "Beden Eğitimi ve Spor", hours: 2 },
+                    { name: "Bilişim Teknolojileri ve Yazılım", hours: 2 }
+                ],
+                7: [
+                    { name: "Türkçe", hours: 5 },
+                    { name: "Matematik", hours: 5 },
+                    { name: "Fen Bilimleri", hours: 4 },
+                    { name: "Sosyal Bilgiler", hours: 3 },
+                    { name: "Yabancı Dil (İngilizce)", hours: 4 },
+                    { name: "Din Kültürü ve Ahlak Bilgisi", hours: 2 },
+                    { name: "Görsel Sanatlar", hours: 1 },
+                    { name: "Müzik", hours: 1 },
+                    { name: "Beden Eğitimi ve Spor", hours: 2 },
+                    { name: "Teknoloji ve Tasarım", hours: 2 }
+                ],
+                8: [
+                    { name: "Türkçe", hours: 5 },
+                    { name: "Matematik", hours: 5 },
+                    { name: "Fen Bilimleri", hours: 4 },
+                    { name: "T.C. İnkılap Tarihi ve Atatürkçülük", hours: 2 },
+                    { name: "Yabancı Dil (İngilizce)", hours: 4 },
+                    { name: "Din Kültürü ve Ahlak Bilgisi", hours: 2 },
+                    { name: "Görsel Sanatlar", hours: 1 },
+                    { name: "Müzik", hours: 1 },
+                    { name: "Beden Eğitimi ve Spor", hours: 2 },
+                    { name: "Teknoloji ve Tasarım", hours: 2 },
+                    { name: "Rehberlik ve Kariyer Planlama", hours: 1 }
+                ]
+            },
+            lise: {
+                9: [
+                    { name: "Türk Dili ve Edebiyatı", hours: 5 },
+                    { name: "Matematik", hours: 6 },
+                    { name: "Fizik", hours: 2 },
+                    { name: "Kimya", hours: 2 },
+                    { name: "Biyoloji", hours: 2 },
+                    { name: "Tarih", hours: 2 },
+                    { name: "Coğrafya", hours: 2 },
+                    { name: "Birinci Yabancı Dil (İngilizce)", hours: 4 },
+                    { name: "İkinci Yabancı Dil", hours: 2 },
+                    { name: "Din Kültürü ve Ahlak Bilgisi", hours: 2 },
+                    { name: "Beden Eğitimi ve Spor", hours: 2 },
+                    { name: "Görsel Sanatlar / Müzik", hours: 2 },
+                    { name: "Sağlık Bilgisi ve Trafik Kültürü", hours: 1 }
+                ],
+                10: [
+                    { name: "Türk Dili ve Edebiyatı", hours: 5 },
+                    { name: "Matematik", hours: 6 },
+                    { name: "Fizik", hours: 2 },
+                    { name: "Kimya", hours: 2 },
+                    { name: "Biyoloji", hours: 2 },
+                    { name: "Tarih", hours: 2 },
+                    { name: "Coğrafya", hours: 2 },
+                    { name: "Felsefe", hours: 2 },
+                    { name: "Birinci Yabancı Dil (İngilizce)", hours: 4 },
+                    { name: "İkinci Yabancı Dil", hours: 2 },
+                    { name: "Din Kültürü ve Ahlak Bilgisi", hours: 2 },
+                    { name: "Beden Eğitimi ve Spor", hours: 2 },
+                    { name: "Görsel Sanatlar / Müzik", hours: 2 }
+                ],
+                11: [
+                    { name: "Türk Dili ve Edebiyatı", hours: 5 },
+                    { name: "Matematik", hours: 6 },
+                    { name: "Fizik", hours: 4 },
+                    { name: "Kimya", hours: 4 },
+                    { name: "Biyoloji", hours: 4 },
+                    { name: "Tarih", hours: 2 },
+                    { name: "Coğrafya", hours: 2 },
+                    { name: "Felsefe", hours: 2 },
+                    { name: "Birinci Yabancı Dil (İngilizce)", hours: 4 },
+                    { name: "İkinci Yabancı Dil", hours: 2 },
+                    { name: "Din Kültürü ve Ahlak Bilgisi", hours: 2 },
+                    { name: "Beden Eğitimi ve Spor", hours: 2 }
+                ],
+                12: [
+                    { name: "Türk Dili ve Edebiyatı", hours: 5 },
+                    { name: "Matematik", hours: 6 },
+                    { name: "Fizik", hours: 4 },
+                    { name: "Kimya", hours: 4 },
+                    { name: "Biyoloji", hours: 4 },
+                    { name: "T.C. İnkılap Tarihi ve Atatürkçülük", hours: 2 },
+                    { name: "Coğrafya", hours: 2 },
+                    { name: "Birinci Yabancı Dil (İngilizce)", hours: 4 },
+                    { name: "İkinci Yabancı Dil", hours: 2 },
+                    { name: "Din Kültürü ve Ahlak Bilgisi", hours: 2 },
+                    { name: "Beden Eğitimi ve Spor", hours: 2 }
+                ]
+            }
+        };
+
+        // ==========================================
+        // 2. UYGULAMA DURUMU (STATE) & LOCALSTORAGE
+        // ==========================================
+        const STORAGE_KEY = 'not_hesaplama_52_state_v1';
+
+        let appState = {
+            level: 'ortaokul', // 'ortaokul' | 'lise'
+            grade: 5,            // 5..8 veya 9..12
+            // Her sınıfın dersleri ayrı ayrı saklanır: key -> "ortaokul_5"
+            coursesByGrade: {}
+        };
+
+        // Benzersiz ID oluşturucu
+        function generateId() {
+            return 'crs_' + Math.random().toString(36).substring(2, 9) + '_' + Date.now().toString(36);
+        }
+
+        // Varsayılan ders listesi üretici
+        function createDefaultCourses(level, grade) {
+            const list = DEFAULT_CURRICULUM[level][grade] || [];
+            return list.map(item => ({
+                id: generateId(),
+                name: item.name,
+                hours: item.hours,
+                exam1: '',
+                exam2: '',
+                perf1: '',
+                perf2: '',
+                project: ''
+            }));
+        }
+
+        // Kayıtlı veriyi yükle
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.level && parsed.grade && parsed.coursesByGrade) {
+                        appState = parsed;
+                    }
+                }
+            } catch (e) {
+                console.error("Veri yükleme hatası:", e);
+            }
+
+            // Aktif sınıfın verisi yoksa oluştur
+            const key = `${appState.level}_${appState.grade}`;
+            if (!appState.coursesByGrade[key]) {
+                appState.coursesByGrade[key] = createDefaultCourses(appState.level, appState.grade);
+                saveState();
+            }
+        }
+
+        // Veriyi tarayıcıya kaydet
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.error("Veri kaydetme hatası:", e);
+            }
+        }
+
+        // Aktif sınıfın ders dizisini getir
+        function getCurrentCourses() {
+            const key = `${appState.level}_${appState.grade}`;
+            if (!appState.coursesByGrade[key]) {
+                appState.coursesByGrade[key] = createDefaultCourses(appState.level, appState.grade);
+            }
+            return appState.coursesByGrade[key];
+        }
+
+        // ==========================================
+        // 3. BİLDİRİM & ONAY MODALI YARDIMCILARI
+        // ==========================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-emerald-600 text-white border-emerald-500',
+                info: 'bg-eokul-800 text-white border-eokul-700',
+                warning: 'bg-amber-600 text-white border-amber-500',
+                danger: 'bg-rose-600 text-white border-rose-500'
+            };
+
+            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium flex items-center gap-2.5 transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto`;
+            toast.innerHTML = `<span>${message}</span>`;
+            
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        let modalConfirmCallback = null;
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            modalConfirmCallback = onConfirm;
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            modalConfirmCallback = null;
+        }
+
+        document.getElementById('modal-cancel').addEventListener('click', closeConfirmModal);
+        document.getElementById('modal-confirm').addEventListener('click', () => {
+            if (typeof modalConfirmCallback === 'function') {
+                modalConfirmCallback();
+            }
+            closeConfirmModal();
+        });
+
+        // ==========================================
+        // 4. KADEME & SINIF DEĞİŞTİRME İŞLEMLERİ
+        // ==========================================
+        function setLevel(newLevel) {
+            if (appState.level === newLevel) return;
+            appState.level = newLevel;
+            // Kademe değişince varsayılan ilk sınıfa geç
+            appState.grade = newLevel === 'ortaokul' ? 5 : 9;
+            getCurrentCourses(); // Yoksa oluştur
+            saveState();
+            renderAll();
+        }
+
+        function setGrade(newGrade) {
+            if (appState.grade === newGrade) return;
+            appState.grade = newGrade;
+            getCurrentCourses(); // Yoksa oluştur
+            saveState();
+            renderAll();
+        }
+
+        // ==========================================
+        // 5. DERS EKLEME, SİLME, GÜNCELLEME & SIFIRLAMA
+        // ==========================================
+        function handleAddCourse(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('new-course-name');
+            const hoursInput = document.getElementById('new-course-hours');
+
+            const name = nameInput.value.trim();
+            const hours = parseInt(hoursInput.value, 10);
+
+            if (!name) {
+                showToast("Lütfen geçerli bir ders adı giriniz.", "warning");
+                return;
+            }
+            if (isNaN(hours) || hours < 1 || hours > 30) {
+                showToast("Haftalık ders saati 1 ile 30 arasında olmalıdır.", "warning");
+                return;
+            }
+
+            const courses = getCurrentCourses();
+            courses.push({
+                id: generateId(),
+                name: name,
+                hours: hours,
+                exam1: '',
+                exam2: '',
+                perf1: '',
+                perf2: '',
+                project: ''
+            });
+
+            saveState();
+            nameInput.value = '';
+            hoursInput.value = '2';
+            renderAll();
+            showToast(`"${name}" dersi eklendi.`, "success");
+        }
+
+        function deleteCourse(courseId) {
+            const key = `${appState.level}_${appState.grade}`;
+            const courses = getCurrentCourses();
+            const target = courses.find(c => c.id === courseId);
+            if (!target) return;
+
+            appState.coursesByGrade[key] = courses.filter(c => c.id !== courseId);
+            saveState();
+            renderAll();
+            showToast(`"${target.name}" dersi çıkarıldı.`, "info");
+        }
+
+        function updateCourseHours(courseId, rawValue) {
+            const courses = getCurrentCourses();
+            const course = courses.find(c => c.id === courseId);
+            if (!course) return;
+
+            let val = parseInt(rawValue, 10);
+            if (isNaN(val) || val < 1) val = 1;
+            if (val > 30) val = 30;
+
+            course.hours = val;
+            saveState();
+            updateCalculatedValuesOnly();
+        }
+
+        function updateCourseGrade(courseId, field, rawValue, inputEl) {
+            const courses = getCurrentCourses();
+            const course = courses.find(c => c.id === courseId);
+            if (!course) return;
+
+            // Boş bırakıldıysa
+            if (rawValue === '' || rawValue === null) {
+                course[field] = '';
+                saveState();
+                updateCalculatedValuesOnly();
+                return;
+            }
+
+            let num = parseFloat(rawValue);
+            if (isNaN(num)) {
+                course[field] = '';
+                if (inputEl) inputEl.value = '';
+            } else {
+                // 0-100 sınırlandırması
+                if (num < 0) num = 0;
+                if (num > 100) num = 100;
+                course[field] = num;
+                if (inputEl && parseFloat(inputEl.value) !== num) {
+                    inputEl.value = num;
+                }
+            }
+
+            saveState();
+            updateCalculatedValuesOnly();
+        }
+
+        function confirmClearGrades() {
+            openConfirmModal(
+                "Notları Temizle",
+                `${appState.grade}. Sınıf derslerine girilmiş tüm sınav ve performans notları temizlenecek. Ders listeniz korunacaktır.`,
+                () => {
+                    const courses = getCurrentCourses();
+                    courses.forEach(c => {
+                        c.exam1 = '';
+                        c.exam2 = '';
+                        c.perf1 = '';
+                        c.perf2 = '';
+                        c.project = '';
+                    });
+                    saveState();
+                    renderAll();
+                    showToast("Tüm notlar temizlendi.", "info");
+                }
+            );
+        }
+
+        function confirmResetDefaults() {
+            const levelText = appState.level === 'ortaokul' ? 'Ortaokul' : 'Lise';
+            openConfirmModal(
+                "Varsayılan Derslere Sıfırla",
+                `${levelText} ${appState.grade}. Sınıf için MEB müfredatındaki varsayılan ders listesi ve saatleri geri yüklenecek.`,
+                () => {
+                    const key = `${appState.level}_${appState.grade}`;
+                    appState.coursesByGrade[key] = createDefaultCourses(appState.level, appState.grade);
+                    saveState();
+                    renderAll();
+                    showToast("Varsayılan MEB ders listesi yüklendi.", "success");
+                }
+            );
+        }
+
+        // ==========================================
+        // 6. HESAPLAMA MOTORU (e-OKUL KURALLARI)
+        // ==========================================
+        function calculateCourseAverage(course) {
+            const fields = ['exam1', 'exam2', 'perf1', 'perf2', 'project'];
+            let sum = 0;
+            let count = 0;
+
+            fields.forEach(f => {
+                const val = course[f];
+                if (val !== '' && val !== null && !isNaN(parseFloat(val))) {
+                    sum += parseFloat(val);
+                    count++;
+                }
+            });
+
+            if (count === 0) return null; // Henüz hiç not girilmemiş
+            return sum / count;
+        }
+
+        function calculateSummary() {
+            const courses = getCurrentCourses();
+            let totalHoursAll = 0;
+            let totalHoursGraded = 0;
+            let totalWeightedPoints = 0;
+            let failingCourses = [];
+
+            courses.forEach(course => {
+                const hours = Number(course.hours) || 0;
+                totalHoursAll += hours;
+
+                const avg = calculateCourseAverage(course);
+                if (avg !== null) {
+                    totalHoursGraded += hours;
+                    totalWeightedPoints += avg * hours;
+
+                    if (avg < 50) {
+                        failingCourses.push({ name: course.name, avg: avg });
+                    }
+                }
+            });
+
+            const weightedAverage = totalHoursGraded > 0 ? (totalWeightedPoints / totalHoursGraded) : null;
+
+            return {
+                totalHoursAll,
+                totalHoursGraded,
+                weightedAverage,
+                failingCourses
+            };
+        }
+
+        // ==========================================
+        // 7. ARAYÜZ GÜNCELLEME VE RENDER FONKSİYONLARI
+        // ==========================================
+        function renderHeaderAndControls() {
+            const btnOrtaokul = document.getElementById('btn-level-ortaokul');
+            const btnLise = document.getElementById('btn-level-lise');
+
+            if (appState.level === 'ortaokul') {
+                btnOrtaokul.className = "flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-bold transition-all cursor-pointer bg-eokul-800 text-white shadow-sm";
+                btnLise.className = "flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-bold transition-all cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-white/60";
+            } else {
+                btnLise.className = "flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-bold transition-all cursor-pointer bg-eokul-800 text-white shadow-sm";
+                btnOrtaokul.className = "flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-bold transition-all cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-white/60";
+            }
+
+            // Rozet metni
+            const levelLabel = appState.level === 'ortaokul' ? 'Ortaokul' : 'Lise';
+            document.getElementById('active-badge').textContent = `${levelLabel} • ${appState.grade}. Sınıf`;
+
+            // Sınıf butonları
+            const grades = appState.level === 'ortaokul' ? [5, 6, 7, 8] : [9, 10, 11, 12];
+            const gradeContainer = document.getElementById('grade-buttons');
+            gradeContainer.innerHTML = grades.map(g => {
+                const isActive = appState.grade === g;
+                const activeClasses = isActive
+                    ? "bg-eokul-700 text-white border-eokul-700 shadow-sm ring-2 ring-eokul-600/20"
+                    : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-eokul-50 hover:border-eokul-200 hover:text-eokul-800";
+                return `
+                    <button type="button" onclick="setGrade(${g})"
+                        class="py-2.5 px-3 rounded-xl border text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${activeClasses}">
+                        <span>${g}. Sınıf</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderCourses() {
+            const courses = getCurrentCourses();
+            const desktopBody = document.getElementById('desktop-courses-body');
+            const mobileBody = document.getElementById('mobile-courses-body');
+            const emptyState = document.getElementById('empty-state');
+
+            if (courses.length === 0) {
+                desktopBody.innerHTML = '';
+                mobileBody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            // Masaüstü satırları
+            desktopBody.innerHTML = courses.map(course => {
+                const avg = calculateCourseAverage(course);
+                const avgText = avg !== null ? avg.toFixed(2) : '-';
+                const weightedText = avg !== null ? (avg * course.hours).toFixed(2) : '-';
+                
+                let avgColorClass = 'text-slate-400';
+                if (avg !== null) {
+                    avgColorClass = avg < 50 ? 'text-rose-600 bg-rose-50/80' : 'text-emerald-700 bg-emerald-50/60';
+                }
+
+                const inputClass = "w-16 px-1.5 py-1.5 text-center text-sm font-semibold bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-eokul-600 focus:bg-white transition";
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition group" data-course-row="${course.id}">
+                        <td class="py-3 px-4 font-semibold text-slate-800">
+                            ${escapeHtml(course.name)}
+                        </td>
+                        <td class="py-3 px-2 text-center">
+                            <input type="number" min="1" max="30" value="${course.hours}"
+                                onchange="updateCourseHours('${course.id}', this.value)"
+                                class="w-14 px-1.5 py-1.5 text-center text-xs font-bold text-eokul-800 bg-eokul-50/60 border border-eokul-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-eokul-600">
+                        </td>
+                        <td class="py-3 px-2 text-center">
+                            <input type="number" min="0" max="100" step="1" placeholder="-" value="${course.exam1}"
+                                oninput="updateCourseGrade('${course.id}', 'exam1', this.value, this)"
+                                class="${inputClass}">
+                        </td>
+                        <td class="py-3 px-2 text-center">
+                            <input type="number" min="0" max="100" step="1" placeholder="-" value="${course.exam2}"
+                                oninput="updateCourseGrade('${course.id}', 'exam2', this.value, this)"
+                                class="${inputClass}">
+                        </td>
+                        <td class="py-3 px-2 text-center">
+                            <input type="number" min="0" max="100" step="1" placeholder="-" value="${course.perf1}"
+                                oninput="updateCourseGrade('${course.id}', 'perf1', this.value, this)"
+                                class="${inputClass}">
+                        </td>
+                        <td class="py-3 px-2 text-center">
+                            <input type="number" min="0" max="100" step="1" placeholder="-" value="${course.perf2}"
+                                oninput="updateCourseGrade('${course.id}', 'perf2', this.value, this)"
+                                class="${inputClass}">
+                        </td>
+                        <td class="py-3 px-2 text-center">
+                            <input type="number" min="0" max="100" step="1" placeholder="-" value="${course.project}"
+                                oninput="updateCourseGrade('${course.id}', 'project', this.value, this)"
+                                class="${inputClass}">
+                        </td>
+                        <td class="py-3 px-3 text-center font-extrabold text-sm ${avgColorClass}" id="desktop-avg-${course.id}">
+                            ${avgText}
+                        </td>
+                        <td class="py-3 px-3 text-center font-semibold text-xs text-slate-600" id="desktop-weighted-${course.id}">
+                            ${weightedText}
+                        </td>
+                        <td class="py-3 px-3 text-center">
+                            <button type="button" onclick="deleteCourse('${course.id}')" title="Dersi Sil"
+                                class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Mobil Kartlar
+            mobileBody.innerHTML = courses.map(course => {
+                const avg = calculateCourseAverage(course);
+                const avgText = avg !== null ? avg.toFixed(2) : '-';
+                
+                let badgeClass = 'bg-slate-100 text-slate-500 border-slate-200';
+                if (avg !== null) {
+                    badgeClass = avg < 50
+                        ? 'bg-rose-50 text-rose-700 border-rose-200'
+                        : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                }
+
+                const mobileInputClass = "w-full px-2 py-2 text-center text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-eokul-600 focus:bg-white transition";
+
+                return `
+                    <div class="p-4 space-y-3 bg-white">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-sm leading-snug">${escapeHtml(course.name)}</h4>
+                                <div class="flex items-center gap-2 mt-1">
+                                    <label class="text-[11px] font-semibold text-slate-500">Haftalık Saat:</label>
+                                    <input type="number" min="1" max="30" value="${course.hours}"
+                                        onchange="updateCourseHours('${course.id}', this.value)"
+                                        class="w-12 px-1 py-0.5 text-center text-xs font-bold text-eokul-800 bg-eokul-50 border border-eokul-200 rounded-md">
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div id="mobile-avg-${course.id}" class="px-3 py-1.5 rounded-xl border text-xs font-extrabold ${badgeClass}">
+                                    Ort: ${avgText}
+                                </div>
+                                <button type="button" onclick="deleteCourse('${course.id}')" aria-label="Dersi Sil"
+                                    class="p-2 text-slate-400 hover:text-rose-600 bg-slate-50 hover:bg-rose-50 rounded-xl border border-slate-200/60 transition cursor-pointer">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-5 gap-1.5 pt-1">
+                            <div>
+                                <span class="block text-[10px] font-bold text-center text-slate-500 mb-1">1. Yazılı</span>
+                                <input type="number" min="0" max="100" placeholder="-" value="${course.exam1}"
+                                    oninput="updateCourseGrade('${course.id}', 'exam1', this.value, this)"
+                                    class="${mobileInputClass}">
+                            </div>
+                            <div>
+                                <span class="block text-[10px] font-bold text-center text-slate-500 mb-1">2. Yazılı</span>
+                                <input type="number" min="0" max="100" placeholder="-" value="${course.exam2}"
+                                    oninput="updateCourseGrade('${course.id}', 'exam2', this.value, this)"
+                                    class="${mobileInputClass}">
+                            </div>
+                            <div>
+                                <span class="block text-[10px] font-bold text-center text-slate-500 mb-1">1. Perf.</span>
+                                <input type="number" min="0" max="100" placeholder="-" value="${course.perf1}"
+                                    oninput="updateCourseGrade('${course.id}', 'perf1', this.value, this)"
+                                    class="${mobileInputClass}">
+                            </div>
+                            <div>
+                                <span class="block text-[10px] font-bold text-center text-slate-500 mb-1">2. Perf.</span>
+                                <input type="number" min="0" max="100" placeholder="-" value="${course.perf2}"
+                                    oninput="updateCourseGrade('${course.id}', 'perf2', this.value, this)"
+                                    class="${mobileInputClass}">
+                            </div>
+                            <div>
+                                <span class="block text-[10px] font-bold text-center text-slate-500 mb-1">Proje</span>
+                                <input type="number" min="0" max="100" placeholder="-" value="${course.project}"
+                                    oninput="updateCourseGrade('${course.id}', 'project', this.value, this)"
+                                    class="${mobileInputClass}">
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Input odağını kaybetmeden sadece hesaplanan hücreleri ve özet kartını güncelle
+        function updateCalculatedValuesOnly() {
+            const courses = getCurrentCourses();
+            courses.forEach(course => {
+                const avg = calculateCourseAverage(course);
+                const avgText = avg !== null ? avg.toFixed(2) : '-';
+                const weightedText = avg !== null ? (avg * course.hours).toFixed(2) : '-';
+
+                // Masaüstü hücreleri
+                const dAvg = document.getElementById(`desktop-avg-${course.id}`);
+                const dWeighted = document.getElementById(`desktop-weighted-${course.id}`);
+                if (dAvg) {
+                    dAvg.textContent = avgText;
+                    dAvg.className = "py-3 px-3 text-center font-extrabold text-sm " +
+                        (avg === null ? "text-slate-400" : (avg < 50 ? "text-rose-600 bg-rose-50/80" : "text-emerald-700 bg-emerald-50/60"));
+                }
+                if (dWeighted) {
+                    dWeighted.textContent = weightedText;
+                }
+
+                // Mobil rozet
+                const mAvg = document.getElementById(`mobile-avg-${course.id}`);
+                if (mAvg) {
+                    mAvg.textContent = `Ort: ${avgText}`;
+                    mAvg.className = "px-3 py-1.5 rounded-xl border text-xs font-extrabold " +
+                        (avg === null ? "bg-slate-100 text-slate-500 border-slate-200" : (avg < 50 ? "bg-rose-50 text-rose-700 border-rose-200" : "bg-emerald-50 text-emerald-700 border-emerald-200"));
+                }
+            });
+
+            renderSummary();
+        }
+
+        function renderSummary() {
+            const summary = calculateSummary();
+            const avgEl = document.getElementById('weighted-average');
+            const hoursBadge = document.getElementById('total-hours-badge');
+            const certBox = document.getElementById('certificate-box');
+            const certIcon = document.getElementById('certificate-icon');
+            const certTitle = document.getElementById('certificate-title');
+            const certDesc = document.getElementById('certificate-desc');
+            const warningBox = document.getElementById('failing-warning');
+            const warningText = document.getElementById('failing-warning-text');
+
+            hoursBadge.textContent = `Toplam ${summary.totalHoursAll} Ders Saati`;
+
+            if (summary.weightedAverage === null) {
+                avgEl.textContent = "0.00";
+                certBox.className = "mt-4 p-3.5 rounded-xl bg-white/10 border border-white/15 backdrop-blur-xs transition-all";
+                certIcon.textContent = "📋";
+                certTitle.textContent = "Not Girişi Bekleniyor";
+                certTitle.className = "font-bold text-sm sm:text-base text-white";
+                certDesc.textContent = "Ders notlarınızı girdikçe dönem ortalamanız ve belge durumunuz hesaplanır.";
+                warningBox.classList.add('hidden');
+                return;
+            }
+
+            const avg = summary.weightedAverage;
+            avgEl.textContent = avg.toFixed(2);
+            const hasFailing = summary.failingCourses.length > 0;
+
+            // 50 Altı ders uyarısı kontrolü
+            if (hasFailing) {
+                const names = summary.failingCourses.map(c => `${c.name} (${c.avg.toFixed(1)})`).join(', ');
+                warningText.innerHTML = `<strong>Dikkat:</strong> 50'nin altında dersiniz var (${escapeHtml(names)}). e-Okul yönetmeliğine göre zayıf dersi olan öğrenciler belge alamaz.`;
+                warningBox.classList.remove('hidden');
+            } else {
+                warningBox.classList.add('hidden');
+            }
+
+            // Belge Durumu Belirleme
+            if (avg >= 85.00) {
+                if (!hasFailing) {
+                    certBox.className = "mt-4 p-3.5 rounded-xl bg-amber-400/20 border border-amber-300/50 backdrop-blur-xs transition-all";
+                    certIcon.textContent = "🏆";
+                    certTitle.textContent = "Takdir Belgesi Kazanıyor!";
+                    certTitle.className = "font-extrabold text-sm sm:text-base text-amber-200";
+                    certDesc.textContent = "Tebrikler! 85.00 puan barajını geçtiniz ve tüm dersleriniz başarılı.";
+                } else {
+                    certBox.className = "mt-4 p-3.5 rounded-xl bg-rose-500/20 border border-rose-400/40 backdrop-blur-xs transition-all";
+                    certIcon.textContent = "⚠️";
+                    certTitle.textContent = "Belge Alamıyor (50 Altı Ders Var)";
+                    certTitle.className = "font-bold text-sm sm:text-base text-rose-200";
+                    certDesc.textContent = "Ortalamanız Takdir Belgesi için yeterli ancak 50 altı dersiniz bulunuyor.";
+                }
+            } else if (avg >= 70.00) {
+                if (!hasFailing) {
+                    certBox.className = "mt-4 p-3.5 rounded-xl bg-sky-400/20 border border-sky-300/50 backdrop-blur-xs transition-all";
+                    certIcon.textContent = "🎖️";
+                    certTitle.textContent = "Teşekkür Belgesi Kazanıyor!";
+                    certTitle.className = "font-extrabold text-sm sm:text-base text-sky-200";
+                    const diff = (85 - avg).toFixed(2);
+                    certDesc.textContent = `Tebrikler! Takdir Belgesi için sadece ${diff} puana daha ihtiyacınız var.`;
+                } else {
+                    certBox.className = "mt-4 p-3.5 rounded-xl bg-rose-500/20 border border-rose-400/40 backdrop-blur-xs transition-all";
+                    certIcon.textContent = "⚠️";
+                    certTitle.textContent = "Belge Alamıyor (50 Altı Ders Var)";
+                    certTitle.className = "font-bold text-sm sm:text-base text-rose-200";
+                    certDesc.textContent = "Ortalamanız Teşekkür Belgesi için yeterli ancak 50 altı dersiniz bulunuyor.";
+                }
+            } else if (avg >= 50.00) {
+                certBox.className = "mt-4 p-3.5 rounded-xl bg-white/10 border border-white/20 backdrop-blur-xs transition-all";
+                certIcon.textContent = "📘";
+                certTitle.textContent = "Belge Alamıyor (Doğrudan Geçer)";
+                certTitle.className = "font-bold text-sm sm:text-base text-white";
+                const diff = (70 - avg).toFixed(2);
+                certDesc.textContent = `Teşekkür Belgesi alabilmek için ortalamanızı ${diff} puan yükseltmelisiniz.`;
+            } else {
+                certBox.className = "mt-4 p-3.5 rounded-xl bg-rose-600/30 border border-rose-400/50 backdrop-blur-xs transition-all";
+                certIcon.textContent = "🚨";
+                certTitle.textContent = "Belge Alamıyor (50.00 Barajı Altı)";
+                certTitle.className = "font-bold text-sm sm:text-base text-rose-200";
+                certDesc.textContent = appState.level === 'lise'
+                    ? "Genel ortalamanız 50.00 altında. Lise yönetmeliğine göre sorumlu geçme / sınıf tekrarı riski bulunur."
+                    : "Genel ortalamanız 50.00 altında. Şube Öğretmenler Kurulu (ŞÖK) kararı gerekir.";
+            }
+        }
+
+        // XSS koruması için basit HTML kaçış fonksiyonu
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function renderAll() {
+            renderHeaderAndControls();
+            renderCourses();
+            renderSummary();
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+        }
+
+        // Sayfa yüklendiğinde başlat
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderAll();
+        });
+    </script>
+</body>
+</html>
